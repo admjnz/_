@@ -10,7 +10,8 @@ arguments-desc: |-
 http:
 
   mitm:
-    - "5C.stoverride?type"
+    - "*.googlevideo.com"
+    - "youtubei.googleapis.com"
 
   script:
     - match: ^https:\/\/youtubei\.googleapis\.com\/(youtubei\/v1\/(browse|next|player|search|reel\/reel_watch_sequence|guide|account\/get_setting|get_watch|log_event|config))(\?(.*))?$
