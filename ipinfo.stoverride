@@ -13,7 +13,7 @@ scripts:
   - name: ipinfo
     type: tile
     script-provider: ipinfo
-  # argument: token=YOUR_IPINFO_TOKEN
+    argument: token=1bb86917943b01
 
 script-providers:
   ipinfo:
