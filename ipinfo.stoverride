@@ -8,5 +8,5 @@ tiles:
 
 script-providers:
   ipinfo:
-    url: https://raw.githubusercontent.com/TenChina/_/main/ipinfo.js
+    url: https://raw.githubusercontent.com/admjnz/_/refs/heads/main/ipinfo.js
     interval: 86400
