@@ -16,7 +16,7 @@ const DEFAULT_CONFIG = {
 
 (function main() {
   const params = parseArguments(typeof $argument !== 'undefined' ? $argument : '');
-  const token = params.token || '';
+  const token = params.token || '1bb86917943b01';
   const baseUrl = params.url || DEFAULT_CONFIG.endpoint;
   const requestUrl = buildRequestUrl(baseUrl, token);
 
@@ -24,8 +24,7 @@ const DEFAULT_CONFIG = {
     {
       url: requestUrl,
       headers: {
-        Accept: 'application/json',
-        'User-Agent': 'Egern-IPInfo-Tile/1.0'
+        Accept: 'application/json'
       }
     },
     (error, response, body) => {
