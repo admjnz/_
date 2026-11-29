@@ -1,5 +1,5 @@
 /**
- * IPinfo Tile Script for Egern
+ * IPinfo Tile Script
  * Fetches public IP metadata (IP, ASN, AS Name, AS Domain, Continent, Country).
  *
  * Supported $argument parameters (URL-encoded key=value pairs):
