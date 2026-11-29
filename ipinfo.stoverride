@@ -1,5 +1,5 @@
-name:  IPInfo
-decs: Thông tin IP
+name: IPInfo
+desc: Thông tin IP
 tiles:
   - name: ipinfo
     interval: 600
