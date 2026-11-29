@@ -21,7 +21,7 @@ http:
       max-size: -1
       binary-mode: true
       argument: |-
-        {"captionLang":"vn","blockUpload":false,"blockImmersive":true,"blockShorts":false,"debug":false}
+        {"captionLang":"off","blockUpload":false,"blockImmersive":true,"blockShorts":false,"debug":false}
 
     - match: ^https?:\/\/[\w-]+\.googlevideo\.com\/initplayback.+&ack.*
       name: "youtube.request.init_6"
@@ -30,7 +30,7 @@ http:
       max-size: -1
       binary-mode: true
       argument: |-
-        {"captionLang":"vn"}
+        {"captionLang":"off"}
 
     - match: ^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/log_event
       name: "youtube.request.init_6"
