@@ -1,0 +1,12 @@
+tiles:
+  - name: ipinfo
+    interval: 600
+    title: 'IPInfo'
+    content: 'Đang tải thông tin IP...'
+    icon: 'globe.asia.australia.fill'
+    backgroundColor: '#007AFF'
+
+script-providers:
+  ipinfo:
+    url: https://raw.githubusercontent.com/TenChina/_/main/ipinfo.js
+    interval: 86400
