@@ -1,11 +1,13 @@
 name: |-
   Youtube Ads
 desc: |-
-  Áp dụng cho Youtube & Youtube Music
+  Experimental with little memory
 icon: |-
-  https://upload.wikimedia.org/wikipedia/commons/e/ef/Youtube_logo.png?utm_source=vi.wikipedia.org&utm_campaign=index&utm_content=original
+  https://upload.wikimedia.org/wikipedia/commons/e/ef/Youtube_logo.png
 arguments-desc: |-
-  - value：[code, true, false] 
+  - 屏蔽参数：[true, false] 
+  - 翻译参数：[语言代码, off] 
+. 语言代码遵循 Google Translate Languages Codes, 当填入 off 时关闭翻译
 
 http:
 
@@ -13,36 +15,8 @@ http:
     - "*.googlevideo.com"
     - "youtubei.googleapis.com"
 
-  script:
-    - match: ^https:\/\/youtubei\.googleapis\.com\/(youtubei\/v1\/(browse|next|player|search|reel\/reel_watch_sequence|guide|account\/get_setting|get_watch|log_event|config))(\?(.*))?$
-      name: "youtube.response_5"
-      type: response
-      require-body: true
-      max-size: -1
-      binary-mode: true
-      argument: |-
-        {"captionLang":"off","blockUpload":false,"blockImmersive":true,"blockShorts":false,"debug":false}
-
-    - match: ^https?:\/\/[\w-]+\.googlevideo\.com\/initplayback.+&ack.*
-      name: "youtube.request.init_6"
-      type: request
-      require-body: true
-      max-size: -1
-      binary-mode: true
-      argument: |-
-        {"captionLang":"off"}
-
-    - match: ^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/log_event
-      name: "youtube.request.init_6"
-      type: request
-      require-body: true
-      max-size: -1
-      binary-mode: true
-
-script-providers:
-  "youtube.response_5":
-    url: https://raw.githubusercontent.com/Maasea/sgmodule/master/Script/Youtube/youtube.response.js
-    interval: 86400
-  "youtube.request.init_6":
-    url: https://raw.githubusercontent.com/Maasea/sgmodule/master/Script/Youtube/youtube.request.js
-    interval: 86400
+  url-rewrite:
+    - >-
+      ^https:\/\/youtubei\.googleapis\.com\/(youtubei\/v1\/(browse|next|player|search|reel\/reel_watch_sequence|guide|account\/get_setting|get_watch|log_event))(\?(.*))?$ https://stream.maasea.workers.dev/$1?blockUpload=true&blockImmersive=true&blockShorts=false&captionLang=off&lyricLang=off&$4 307
+    - >-
+      (^https?:\/\/[\w-]+\.googlevideo\.com\/initplayback.+&ack.*) "https://init-stream.maasea.workers.dev/?url=$1" transparent
