@@ -1,91 +1,154 @@
-const params = getParams(typeof $argument !== 'undefined' ? $argument : '');
-const token = params.token || '';
-const url = token
-  ? `https://ipinfo.io/json?token=${encodeURIComponent(token)}`
-  : 'https://ipinfo.io/json';
+/**
+ * IPInfo Tile Script for Egern
+ * Fetches public IP metadata (IP, ASN, Organization, Domain, Continent, Country).
+ */
 
-$httpClient.get(url, (error, response, data) => {
-  if (error || !data) {
-    return $done({
-      title: 'IPInfo',
-      content: 'Connection Error: Unable to retrieve IP details.',
-      icon: 'exclamationmark.triangle.fill',
-      'icon-color': '#FF3B30'
-    });
-  }
+'use strict';
 
-  try {
-    const json = typeof data === 'string' ? JSON.parse(data) : data;
-    const {
-      ip = 'N/A',
-      asn = 'N/A',
-      as_name = 'N/A',
-      as_domain = 'N/A',
-      continent = 'N/A',
-      continent_code = '',
-      country = 'N/A',
-      country_code = ''
-    } = json;
+const DEFAULT_CONFIG = {
+  title: 'IP Info',
+  icon: 'globe.asia.australia.fill',
+  iconColor: '#007AFF',
+  errorIcon: 'exclamationmark.triangle.fill',
+  errorColor: '#FF3B30',
+  endpoint: 'https://api.ipinfo.io/lite/me'
+};
 
-    const flag = getFlagEmoji(country_code || country);
-    const continentDisplay = continent_code ? `${continent} (${continent_code})` : continent;
-    const countryDisplay = country_code
-      ? `${flag} ${country} (${country_code})`.trim()
-      : `${flag} ${country}`.trim();
+(function main() {
+  const params = parseArguments(typeof $argument !== 'undefined' ? $argument : '');
+  const token = params.token || '';
+  const baseUrl = params.url || DEFAULT_CONFIG.endpoint;
+  const requestUrl = buildRequestUrl(baseUrl, token);
 
-    const content = [
-      `IP: ${ip}`,
-      `ASN: ${asn}`,
-      `AS Name: ${as_name}`,
-      `AS Domain: ${as_domain}`,
-      `Continent: ${continentDisplay}`,
-      `Country: ${countryDisplay}`
-    ].join('\n');
+  $httpClient.get(
+    {
+      url: requestUrl,
+      headers: {
+        Accept: 'application/json',
+        'User-Agent': 'Egern-IPInfo-Tile/1.0'
+      }
+    },
+    (error, response, body) => {
+      if (error || body === undefined || body === null) {
+        return finishWithError(
+          `Connection failed: ${error ? String(error) : 'Empty response'}`
+        );
+      }
 
-    $done({
-      title: 'IPInfo',
-      content,
-      icon: params.icon || 'globe.asia.australia.fill',
-      'icon-color': params.color || '#007AFF'
-    });
-  } catch (err) {
-    $done({
-      title: 'IPInfo',
-      content: 'Parse Error: Invalid JSON response.',
-      icon: 'xmark.octagon.fill',
-      'icon-color': '#FF3B30'
-    });
-  }
-});
+      const statusCode = response && (response.status || response.statusCode);
+      if (statusCode && (statusCode < 200 || statusCode >= 300)) {
+        return finishWithError(`HTTP ${statusCode}: Request rejected by server.`);
+      }
 
-function getFlagEmoji(countryCode) {
-  if (!countryCode || typeof countryCode !== 'string') {
-    return '';
-  }
-  const code = countryCode.trim().toUpperCase();
-  if (code.length !== 2 || !/^[A-Z]{2}$/.test(code)) {
-    return '';
-  }
-  const codePoints = code
-    .split('')
-    .map(char => 127397 + char.charCodeAt(0));
-  return String.fromCodePoint(...codePoints);
+      let payload;
+      try {
+        payload = typeof body === 'string' ? JSON.parse(body) : body;
+      } catch (parseErr) {
+        return finishWithError('Invalid JSON payload received from API.');
+      }
+
+      if (!payload || typeof payload !== 'object') {
+        return finishWithError('Unexpected response format.');
+      }
+
+      const ip = payload.ip || 'N/A';
+      const asn = payload.asn || 'N/A';
+      const asName = payload.as_name || 'N/A';
+      const asDomain = payload.as_domain || 'N/A';
+      const continent = payload.continent || 'N/A';
+      const continentCode = payload.continent_code || '';
+      const country = payload.country || 'N/A';
+      const countryCode = payload.country_code || '';
+
+      const flag = getFlagEmoji(countryCode);
+      const continentText = continentCode ? `${continent} (${continentCode})` : continent;
+      const countryText = countryCode
+        ? `${flag} ${country} (${countryCode})`.trim()
+        : country;
+
+      const content = [
+        `IP: ${ip}`,
+        `ASN: ${asn}`,
+        `AS Name: ${asName}`,
+        `AS Domain: ${asDomain}`,
+        `Continent: ${continentText}`,
+        `Country: ${countryText}`
+      ].join('\n');
+
+      $done({
+        title: params.title || DEFAULT_CONFIG.title,
+        content,
+        icon: params.icon || DEFAULT_CONFIG.icon,
+        'icon-color': params.color || DEFAULT_CONFIG.iconColor
+      });
+    }
+  );
+})();
+
+/**
+ * Appends the API token safely to the target endpoint URL.
+ * @param {string} baseUrl
+ * @param {string} token
+ * @returns {string}
+ */
+function buildRequestUrl(baseUrl, token) {
+  if (!token) return baseUrl;
+  const separator = baseUrl.includes('?') ? '&' : '?';
+  return `${baseUrl}${separator}token=${encodeURIComponent(token)}`;
 }
 
-function getParams(paramString) {
-  if (!paramString || typeof paramString !== 'string') {
-    return {};
-  }
-  return Object.fromEntries(
-    paramString
-      .split('&')
-      .filter(Boolean)
-      .map(item => {
-        const idx = item.indexOf('=');
-        if (idx === -1) return [item.trim(), ''];
-        const key = item.slice(0, idx).trim();
-        const val = decodeURIComponent(item.slice(idx + 1).trim());
-        return [key, val];
-      })
+/**
+ * Converts a 2-letter ISO 3166-1 alpha-2 country code into a regional flag emoji.
+ * @param {string} countryCode
+ * @returns {string}
+ */
+function getFlagEmoji(countryCode) {
+  if (!countryCode || typeof countryCode !== 'string') return '';
+  const normalized = countryCode.trim().toUpperCase();
+  if (!/^[A-Z]{2}$/.test(normalized)) return '';
+
+  return String.fromCodePoint(
+    ...normalized.split('').map(char => 127397 + char.charCodeAt(0))
   );
+}
+
+/**
+ * Parses URL-encoded key=value query arguments passed via $argument.
+ * @param {string} rawArgs
+ * @returns {Record<string, string>}
+ */
+function parseArguments(rawArgs) {
+  if (!rawArgs || typeof rawArgs !== 'string') return {};
+
+  return rawArgs
+    .split('&')
+    .filter(Boolean)
+    .reduce((acc, pair) => {
+      const eqIndex = pair.indexOf('=');
+      if (eqIndex === -1) {
+        acc[pair.trim()] = '';
+      } else {
+        const key = pair.slice(0, eqIndex).trim();
+        const rawVal = pair.slice(eqIndex + 1).trim();
+        try {
+          acc[key] = decodeURIComponent(rawVal);
+        } catch (_) {
+          acc[key] = rawVal;
+        }
+      }
+      return acc;
+    }, {});
+}
+
+/**
+ * Terminates execution and displays a standardized error state on the tile.
+ * @param {string} message
+ */
+function finishWithError(message) {
+  $done({
+    title: DEFAULT_CONFIG.title,
+    content: message,
+    icon: DEFAULT_CONFIG.errorIcon,
+    'icon-color': DEFAULT_CONFIG.errorColor
+  });
 }
