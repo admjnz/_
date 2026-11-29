@@ -1,12 +1,12 @@
 /**
- * IPInfo Tile Script for Egern
+ * IPinfo Tile Script for Egern
  * Fetches public IP metadata (IP, ASN, Organization, Domain, Continent, Country).
  */
 
 'use strict';
 
 const DEFAULT_CONFIG = {
-  title: 'IP Info',
+  title: 'IPinfo',
   icon: 'globe.asia.australia.fill',
   iconColor: '#007AFF',
   errorIcon: 'exclamationmark.triangle.fill',
@@ -16,7 +16,7 @@ const DEFAULT_CONFIG = {
 
 (function main() {
   const params = parseArguments(typeof $argument !== 'undefined' ? $argument : '');
-  const token = params.token || '1bb86917943b01';
+  const token = params.token || 'token=1bb86917943b01';
   const baseUrl = params.url || DEFAULT_CONFIG.endpoint;
   const requestUrl = buildRequestUrl(baseUrl, token);
 
