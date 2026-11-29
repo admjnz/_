@@ -1,12 +1,18 @@
 name: IPInfo
 desc: Thông tin IP
+
 tiles:
   - name: ipinfo
     interval: 600
-    title: 'IPInfo'
-    content: 'Đang tải thông tin IP...'
-    icon: 'globe.asia.australia.fill'
-    backgroundColor: '#007AFF'
+    title: IPInfo
+    content: Đang tải thông tin IP...
+    icon: globe.asia.australia.fill
+    icon-color: '#007AFF'
+
+scripts:
+  - name: ipinfo
+    type: tile
+    script-provider: ipinfo
 
 script-providers:
   ipinfo:
