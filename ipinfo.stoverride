@@ -1,11 +1,11 @@
-name: IPInfo
-desc: Thông tin IP
+name: IP Info
+desc: Display public IP address, ASN, and geolocation details.
 
 tiles:
   - name: ipinfo
     interval: 600
-    title: IPInfo
-    content: Đang tải thông tin IP...
+    title: IP Info
+    content: Loading IP details...
     icon: globe.asia.australia.fill
     icon-color: '#007AFF'
 
@@ -13,6 +13,7 @@ scripts:
   - name: ipinfo
     type: tile
     script-provider: ipinfo
+  # argument: token=YOUR_IPINFO_TOKEN
 
 script-providers:
   ipinfo:
