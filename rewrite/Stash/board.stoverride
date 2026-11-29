@@ -1,15 +1,15 @@
 name: |-
-  API
+  IPInfo
 desc: |-
-  Hiển thị thông tin dựa trên địa chỉ IP của bạn
+  Hiển thị thông tin địa chỉ IP của bạn
 icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/World_Map.png
 tiles:
-  - name: API
+  - name: IPInfo
     interval: 600
-    tile: 'API'
+    tile: 'IPInfo'
     icon: 'mappin.and.ellipse'
     backgroundColor: '#f50505'
 script-providers:
-  'API': 
+  'IPInfo': 
     url: https://raw.githubusercontent.com/TenChina/All/me/rewrite/Stash/Tiles.js
     interval: 86400
