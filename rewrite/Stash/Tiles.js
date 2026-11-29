@@ -1,56 +1,57 @@
-let url = "http://ip-api.com/json/?fields=8450015&lang=VN"
-$httpClient.get(url, function(error, response, data){
-    let jsonData = JSON.parse(data)
-	let query =jsonData.query 
-	let isp =jsonData.isp
-	let as =jsonData.as
-	let country =jsonData.country
-	let city =jsonData.city
-	let timezone =jsonData.timezone
-	let lon =jsonData.lon
-	let lat =jsonData.lat
-	let currency =jsonData.currency
-    let emoji = getFlagEmoji(jsonData.countryCode)
-function getParams(paramString) {
-  if (!paramString) {
-    console.error('Lỗi: Chuỗi tham số không được cung cấp.');
-    return {};
-  }
-  return Object.fromEntries(
-    paramString
-      .split("&")
-      .map((item) => item.split("="))
-      .map(([k, v]) => [k, decodeURIComponent(v)])
-  );
-}
+let url = "https://api.ipinfo.io/lite/me?token=1bb86917943b01";
 
-// Ví dụ sử dụng:
-const params = getParams(typeof $argument !== 'undefined' ? $argument : '');
-
-  body = {
-    title: "Thông tin",
-    content: `IP：${query}\nNhà cung cấp：${isp}\nASN：${as}\n🌍Quốc gia/Khu vực：${emoji}${country}\nThành phố：${city}\nMúi giờ：${timezone}\n
-Vĩ độ và Kinh độ：${lon},${lat}\nTiền tệ：${currency}`,
-        icon: params.icon,
-        "icon-color": params.color
+$httpClient.get(url, function(error, response, data) {
+  if (error || !data) {
+    $done({
+      title: "IPInfo",
+      content: "Không thể lấy dữ liệu IP",
+      icon: "exclamationmark.triangle",
+      "icon-color": "#FF3B30"
+    });
+    return;
   }
+
+  let jsonData = JSON.parse(data);
+  let ip = jsonData.ip;
+  let asn = jsonData.asn;
+  let as_name = jsonData.as_name;
+  let as_domain = jsonData.as_domain;
+  let continent = jsonData.continent;
+  let continent_code = jsonData.continent_code;
+  let country = jsonData.country;
+  let country_code = jsonData.country_code;
+  let flag = getFlagEmoji(country_code);
+
+  const params = getParams(typeof $argument !== 'undefined' ? $argument : '');
+
+  let body = {
+    title: "IPInfo",
+    content: `IP: ${ip}\nASN: ${asn}\nAS Name: ${as_name}\nAS Domain: ${as_domain}\nContinent: ${continent} (${continent_code})\nCountry: ${flag} ${country} (${country_code})`,
+    icon: params.icon || "globe.asia.australia",
+    "icon-color": params.color || "#007AFF"
+  };
+
   $done(body);
 });
 
 function getFlagEmoji(countryCode) {
-      if (countryCode.toUpperCase() == 'TW') {
-    countryCode = 'CN'
+  if (!countryCode) return "";
+  if (countryCode.toUpperCase() === 'TW') {
+    countryCode = 'CN';
   }
   const codePoints = countryCode
     .toUpperCase()
     .split('')
-    .map(char => 127397 + char.charCodeAt())
-  return String.fromCodePoint(...codePoints)
+    .map(char => 127397 + char.charCodeAt());
+  return String.fromCodePoint(...codePoints);
 }
 
-function getParams(param) {
+function getParams(paramString) {
+  if (!paramString) {
+    return {};
+  }
   return Object.fromEntries(
-    $argument
+    paramString
       .split("&")
       .map((item) => item.split("="))
       .map(([k, v]) => [k, decodeURIComponent(v)])
