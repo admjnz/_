@@ -1,10 +1,10 @@
-name: IP Info
+name: IPinfo
 desc: Display public IP address, ASN, and geolocation details.
 
 tiles:
   - name: ipinfo
     interval: 600
-    title: IP Info
+    title: IPinfo
     content: Loading IP details...
     icon: globe.asia.australia.fill
     icon-color: '#007AFF'
